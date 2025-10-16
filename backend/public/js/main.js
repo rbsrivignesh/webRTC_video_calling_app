@@ -19,7 +19,7 @@ const PeerConnections = (function () {
                 { urls: "stun:stun.l.google.com:19302" }
             ]
         };
-
+ 
         peerConnection = new RTCPeerConnection(config);
         // add local stream to peer connnection 
         localStream.getTracks().forEach(track => {
