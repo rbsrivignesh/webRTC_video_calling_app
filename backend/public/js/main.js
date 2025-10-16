@@ -33,11 +33,11 @@ const PeerConnections = (function () {
         peerConnection.onicecandidate = function (event) {
             if (event.candidate) {
                 console.log(caller)
-                if(username.value === caller[0]){
+                if (username.value === caller[0]) {
 
-                    socket.emit("icecandidate", { candidate: event.candidate, user:caller[1] });
+                    socket.emit("icecandidate", { candidate: event.candidate, user: caller[1] });
                 }
-                else{socket.emit("icecandidate", { candidate: event.candidate, user:caller[0] });}
+                else { socket.emit("icecandidate", { candidate: event.candidate, user: caller[0] }); }
             }
         }
 
@@ -47,6 +47,7 @@ const PeerConnections = (function () {
     return {
         getInstance: () => {
             if (!peerConnection) {
+                console.log("no peer connection")
                 peerConnection = createPeerConnection();
                 console.log(peerConnection);
             }
@@ -143,10 +144,11 @@ const startCall = async (user) => {
     console.log(user);
 
     const pc = PeerConnections.getInstance();
+    console.log(pc);
     const offer = await pc.createOffer();
     console.log(offer);
     await pc.setLocalDescription(offer);
-    
+
     console.log({ from: username.value, to: user });
     caller = [username.value, user];
     socket.emit("offer", { from: username.value, to: user, offer: pc.localDescription });
