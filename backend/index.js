@@ -26,7 +26,10 @@ const allUsers = {};
 
 io.on("connection", (socket) => {
     console.log(`Client connected to socket server : ${socket.id}`);
+    let currentUser;
+    let connectedUser;
     socket.on("join-user", (username) => {
+        currentUser = username;
         console.log("joined user name is ", username);
         allUsers[username] = { username, id: socket.id }
         //inform everyone that someone joined 
@@ -37,29 +40,44 @@ io.on("connection", (socket) => {
         // console.log({from,to,offer});
         // console.log({ from, to });
         io.to(allUsers[to].id).emit("offer", { from, to, offer });
+        if(currentUser === from){
+            connectedUser = to;
+        }
+        else{
+            connectedUser = from;
+        }
     })
     socket.on("answer", ({ from, to, answer }) => {
         // console.log({from,to,offer});
-        io.to(allUsers[from].id).emit("answer", { from, to, answer });
+        io.to(allUsers[from]?.id).emit("answer", { from, to, answer });
     })
     socket.on("icecandidate", ({ candidate, user }) => {
         // console.log({ candidate });
         //broadcast to other peers 
 
         // console.log(allUsers[caller[1]]);
-        console.log(user);
+        // console.log(user);
         socket.broadcast.to(allUsers[user].id).emit("icecandidate", candidate)
         // io.to(allUsers[caller[1]].id).emit("icecandidate", candidate);
     });
 
     socket.on("end-call", ({ from, to }) => {
-        io.to(allUsers[to].id).emit("end-call", { from, to });
+        io.to(allUsers[to]?.id).emit("end-call", { from, to });
     })
 
     socket.on("call-ended", (caller) => {
-        io.to(allUsers[caller[0]].id).emit("call-ended", caller);
-        io.to(allUsers[caller[1]].id).emit("call-ended", caller);
+        io.to(allUsers[caller[0]]?.id).emit("call-ended", caller);
+        io.to(allUsers[caller[1]]?.id).emit("call-ended", caller);
     })
+    socket.on("disconnect", () => {
+        delete allUsers[currentUser];
+        currentUser = "";
+        
+        io.emit("joined", allUsers);
+    })
+
+
+
 })
 const port = process.env.PORT || 5001;
 
